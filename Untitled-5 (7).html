@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>芽芽的记忆种子博物馆</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Microsoft YaHei", sans-serif;
+    }
+    .background-container {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      /* 使用原始背景图 */
+      background-image: url("芽芽的种子博物馆.png");
+      background-size: cover;
+      background-position: center;
+      z-index: 0;
+    }
+    /* 按钮容器样式 */
+    .button-container {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 20px;
+      z-index: 10;
+    }
+    /* 公共按钮样式 */
+    .button-container button {
+      padding: 14px 28px;
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      color: #fff;
+    }
+    /* 查看展柜按钮样式 */
+    .exhibit-button {
+      background-color: #6AA84F;
+    }
+    .exhibit-button:hover {
+      background-color: #5a9442;
+    }
+    /* 查看写真集按钮样式 */
+    .gallery-button {
+      background-color: #8E44AD;
+    }
+    .gallery-button:hover {
+      background-color: #7D3C98;
+    }
+    /* 展览面板整体遮罩 */
+    .exhibit-panel {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.6);
+      z-index: 15;
+      overflow-y: auto;
+    }
+    /* 展览内容容器 */
+    .exhibit-content {
+      margin: 60px auto;
+      width: 90%;
+      max-width: 1000px;
+      background-color: rgba(255, 255, 255, 0.8);
+      border-radius: 8px;
+      padding: 24px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      position: relative;
+    }
+    .exhibit-content h2 {
+      margin-top: 0;
+      text-align: center;
+      font-size: 24px;
+      margin-bottom: 16px;
+    }
+    .close-btn {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      font-size: 24px;
+      cursor: pointer;
+      line-height: 1;
+    }
+    /* 种子列表和条目样式 */
+    .seed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: calc(100vh - 220px);
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .seed-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 12px;
+      border-radius: 6px;
+      background-color: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    }
+    .seed-emoji {
+      font-size: 32px;
+      line-height: 1;
+    }
+    .seed-info {
+      flex: 1;
+    }
+    .seed-name {
+      font-size: 18px;
+      font-weight: bold;
+      margin: 0;
+    }
+    .seed-desc {
+      font-size: 14px;
+      color: #555;
+      margin: 4px 0;
+    }
+    .seed-qa {
+      font-size: 14px;
+      color: #333;
+      white-space: pre-wrap;
+    }
+
+    /* 写真集面板整体遮罩 */
+    .gallery-panel {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.6);
+      z-index: 15;
+      overflow-y: auto;
+    }
+    /* 写真集内容容器 */
+    .gallery-content {
+      margin: 60px auto;
+      width: 90%;
+      max-width: 1000px;
+      background-color: rgba(255, 255, 255, 0.85);
+      border-radius: 8px;
+      padding: 24px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      position: relative;
+    }
+    .gallery-content h2 {
+      margin-top: 0;
+      text-align: center;
+      font-size: 24px;
+      margin-bottom: 16px;
+    }
+    /* 图集网格布局 */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .gallery-item {
+      background-color: rgba(255, 255, 255, 0.95);
+      border-radius: 6px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+      padding: 16px;
+      text-align: center;
+    }
+    .gallery-icon {
+      font-size: 60px;
+      margin-bottom: 12px;
+    }
+    .gallery-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin: 0 0 8px 0;
+    }
+    .gallery-desc {
+      font-size: 14px;
+      color: #555;
+    }
+
+    /* 全屏图片查看面板 */
+    .photo-viewer-panel {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.8);
+      z-index: 20;
+    }
+    .photo-image {
+      max-width: 90%;
+      max-height: 85%;
+      object-fit: contain;
+      display: block;
+      margin: 60px auto;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+  </style>
+</head>
+<body>
+  <div class="background-container"></div>
+
+  <!-- 底部按钮容器：包含查看展柜和查看写真集按钮 -->
+  <div class="button-container" id="button-container">
+    <button class="exhibit-button" id="view-exhibit-btn">查看展柜</button>
+    <button class="gallery-button" id="view-gallery-btn">查看植物写真集</button>
+  </div>
+
+  <!-- 展览面板 -->
+  <div class="exhibit-panel" id="exhibit-panel">
+    <div class="exhibit-content">
+      <span class="close-btn" id="close-exhibit">×</span>
+      <h2>种子展览列表</h2>
+      <div class="seed-list" id="seed-list"></div>
+    </div>
+  </div>
+
+  <!-- 写真集面板 -->
+  <div class="gallery-panel" id="gallery-panel">
+    <div class="gallery-content">
+      <span class="close-btn" id="close-gallery">×</span>
+      <h2>芽芽的魔法写真集</h2>
+      <div class="gallery-grid" id="gallery-grid"></div>
+    </div>
+  </div>
+
+  <!-- 全屏图片查看面板 -->
+  <div class="photo-viewer-panel" id="photo-panel">
+    <span class="close-btn" id="close-photo" style="position: absolute; top: 16px; left: 20px; font-size: 24px; cursor: pointer; color: #fff; z-index: 21;">×</span>
+    <img id="photo-image" class="photo-image" src="" alt="图片预览">
+  </div>
+
+  <!-- 植入智能体脚本（不占视觉空间） -->
+  <script src="https://agi-dev-platform-web.bj.bcebos.com/ai_apaas/embed/output/embedLiteSDK.js?responseExpires=0"></script>
+  <script>
+    new EmbedLiteSDK({
+      appId: '6e681b08-9c8f-4601-b7d2-a098671e1370',
+      code: 'embed46MTXAfnz4cvrAoWd0Ps'
+    });
+
+    // 展柜功能已替换，不再使用旧的柜子格子生成逻辑
+
+    // 旧的消息监听逻辑已移除
+
+
+    // 不再使用随机点亮格子动画逻辑
+
+    // 以下为新展柜功能：定义种子数据、构建列表及事件绑定
+    const seedsData = [
+      {
+        name: '向日葵种子',
+        emoji: '🌻',
+        desc: '向日葵需要充足的阳光。',
+        qa: '问：向日葵为什么叫向日葵？\n答：因为它会随着太阳转动。'
+      },
+      {
+        name: '南瓜种子',
+        emoji: '🎃',
+        desc: '南瓜是一种营养丰富的蔬菜。',
+        qa: '问：南瓜富含什么营养？\n答：富含β-胡萝卜素、维生素C等。'
+      },
+      {
+        name: '荷花种子',
+        emoji: '🌸',
+        desc: '荷花是水生植物，寓意纯洁。',
+        qa: '问：荷花为什么出淤泥而不染？\n答：茎和叶表面有蜡质层防止污水粘附。'
+      },
+      {
+        name: '玫瑰种子',
+        emoji: '🌹',
+        desc: '玫瑰象征着爱情与热情。',
+        qa: '问：玫瑰有几种颜色？\n答：常见颜色包括红、粉、白、黄等。'
+      },
+      {
+        name: '小麦种子',
+        emoji: '🌾',
+        desc: '小麦是重要的粮食作物。',
+        qa: '问：小麦通常用来做什么？\n答：磨成面粉用来烘焙面包和面条。'
+      },
+      {
+        name: '玉米种子',
+        emoji: '🌽',
+        desc: '玉米甜美可口，可以多种方式食用。',
+        qa: '问：玉米有哪些食用方法？\n答：可以煮食、烤食或做成爆米花。'
+      },
+      {
+        name: '水稻种子',
+        emoji: '🍚',
+        desc: '水稻是亚洲地区的主要粮食。',
+        qa: '问：水稻一般在什么环境生长？\n答：在水田中种植，需要充足的水。'
+      },
+      {
+        name: '黄瓜种子',
+        emoji: '🥒',
+        desc: '黄瓜是夏季清爽蔬菜。',
+        qa: '问：黄瓜为什么吃起来清凉？\n答：因为含水量高，能降低体温。'
+      },
+      {
+        name: '西红柿种子',
+        emoji: '🍅',
+        desc: '番茄富含维生素C和番茄红素。',
+        qa: '问：番茄是水果还是蔬菜？\n答：植物学上是果实，但常作为蔬菜烹饪。'
+      },
+      {
+        name: '草莓种子',
+        emoji: '🍓',
+        desc: '草莓香甜可口，种子在表面。',
+        qa: '问：草莓表面的点是什么？\n答：每个小点都是一个瘦果，里面有种子。'
+      },
+      {
+        name: '苹果种子',
+        emoji: '🍎',
+        desc: '苹果被称为健康之果。',
+        qa: '问：苹果通常含有多少颗种子？\n答：通常有五颗种子分布在果核中。'
+      },
+      {
+        name: '葡萄种子',
+        emoji: '🍇',
+        desc: '葡萄既可以鲜食也可以酿酒。',
+        qa: '问：为什么有些葡萄没有籽？\n答：是通过无籽栽培技术培育的品种。'
+      },
+      {
+        name: '橘子种子',
+        emoji: '🍊',
+        desc: '橘子富含维生素C，味道酸甜。',
+        qa: '问：橘子应如何食用？\n答：剥皮后分瓣即可食用。'
+      },
+      {
+        name: '西瓜种子',
+        emoji: '🍉',
+        desc: '西瓜解暑又多汁。',
+        qa: '问：西瓜籽能吃吗？\n答：可以食用，也常用来炒制成零食。'
+      },
+      {
+        name: '松树种子',
+        emoji: '🌲',
+        desc: '松树结的种子可以食用，叫松子。',
+        qa: '问：松子有什么营养？\n答：富含脂肪和蛋白质，是健康零食。'
+      },
+      {
+        name: '茶树种子',
+        emoji: '🍵',
+        desc: '茶树种子可用来榨茶籽油。',
+        qa: '问：茶籽油有什么特点？\n答：茶籽油富含不饱和脂肪酸，可用于烹饪。'
+      },
+      {
+        name: '西兰花种子',
+        emoji: '🥦',
+        desc: '西兰花是富含纤维的蔬菜。',
+        qa: '问：西兰花为什么是绿色的？\n答：因为含有大量叶绿素。'
+      },
+      {
+        name: '胡萝卜种子',
+        emoji: '🥕',
+        desc: '胡萝卜富含β-胡萝卜素。',
+        qa: '问：胡萝卜为什么是橙色的？\n答：因为含有丰富的胡萝卜素。'
+      },
+      {
+        name: '竹子种子',
+        emoji: '🎍',
+        desc: '竹子多年一遇开花结果。',
+        qa: '问：竹子种子有什么特点？\n答：竹子开花周期长，种子珍贵。'
+      },
+      {
+        name: '薰衣草种子',
+        emoji: '💜',
+        desc: '薰衣草具有迷人芳香。',
+        qa: '问：薰衣草常用于什么？\n答：常用于香薰、精油和园艺装饰。'
+      }
+    ];
+
+    // 构建种子列表函数，根据数据生成页面元素
+    function buildSeedList() {
+      const listElem = document.getElementById('seed-list');
+      // 清空列表
+      listElem.innerHTML = '';
+      seedsData.forEach((seed) => {
+        const row = document.createElement('div');
+        row.className = 'seed-row';
+        // emoji 列
+        const emojiDiv = document.createElement('div');
+        emojiDiv.className = 'seed-emoji';
+        emojiDiv.textContent = seed.emoji;
+        row.appendChild(emojiDiv);
+        // 信息列
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'seed-info';
+        const nameEl = document.createElement('div');
+        nameEl.className = 'seed-name';
+        nameEl.textContent = seed.name;
+        const descEl = document.createElement('div');
+        descEl.className = 'seed-desc';
+        descEl.textContent = seed.desc;
+        const qaEl = document.createElement('div');
+        qaEl.className = 'seed-qa';
+        qaEl.textContent = seed.qa;
+        infoDiv.appendChild(nameEl);
+        infoDiv.appendChild(descEl);
+        infoDiv.appendChild(qaEl);
+        row.appendChild(infoDiv);
+        listElem.appendChild(row);
+      });
+    }
+
+    // 写真集数据
+    const galleryData = [
+      {
+        title: '梦幻菊花',
+        emoji: '🌼',
+        desc: '在日出时分，菊花露珠闪闪，散发着淡淡的清香。',
+        image: 'dreamlike_chrysanthemum.png'
+      },
+      {
+        title: '森林巨木',
+        emoji: '🌳',
+        desc: '高大的橡树屹立在森林深处，它们的年轮记录着岁月的故事。',
+        image: 'forest_giant_correct.png'
+      },
+      {
+        title: '田野郁金香',
+        emoji: '🌷',
+        desc: '郁金香花田色彩斑斓，犹如地上的彩虹，令人心旷神怡。',
+        image: 'tulip_field.png'
+      },
+      {
+        title: '夕阳牡丹',
+        emoji: '🌺',
+        desc: '落日余晖映照着盛开的牡丹，浓烈的红色充满生命力。',
+        image: 'colorful_tulips.png'
+      },
+      {
+        title: '新芽破土',
+        emoji: '🌱',
+        desc: '嫩绿色的新芽从泥土里钻出，象征着新的开始和希望。',
+        image: 'sunset_peony.png'
+      },
+      {
+        title: '热带海岛',
+        emoji: '🌴',
+        desc: '椰树摇曳在微风中，海浪拍打着沙滩，宛如远离尘嚣的世外桃源。',
+        image: 'new_sprout.png'
+      },
+      {
+        title: '竹林小径',
+        emoji: '🎋',
+        desc: '竹林深处的小径蜿蜒曲折，竹叶沙沙作响，透露出宁静雅致。',
+        image: 'tropical_island.png'
+      },
+      {
+        title: '沙漠仙人掌',
+        emoji: '🌵',
+        desc: '沙漠中的仙人掌顽强生长，在酷热和干旱中展现坚韧。',
+        image: 'desert_cactus.png'
+      }
+    ];
+
+    // 构建写真集函数
+    function buildGallery() {
+      const gridElem = document.getElementById('gallery-grid');
+      gridElem.innerHTML = '';
+      galleryData.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'gallery-item';
+        const iconEl = document.createElement('div');
+        iconEl.className = 'gallery-icon';
+        iconEl.textContent = item.emoji;
+        const titleEl = document.createElement('div');
+        titleEl.className = 'gallery-title';
+        titleEl.textContent = item.title;
+        const descEl = document.createElement('div');
+        descEl.className = 'gallery-desc';
+        descEl.textContent = item.desc;
+        card.appendChild(iconEl);
+        card.appendChild(titleEl);
+        card.appendChild(descEl);
+        // 给卡片存储图片路径并绑定点击事件
+        card.dataset.image = item.image;
+        card.addEventListener('click', () => {
+          showPhoto(item.image);
+        });
+        gridElem.appendChild(card);
+      });
+    }
+
+    // 显示全屏图片
+    function showPhoto(imagePath) {
+      const photoPanel = document.getElementById('photo-panel');
+      const photoImg = document.getElementById('photo-image');
+      const galleryPanel = document.getElementById('gallery-panel');
+      // 设置图片路径
+      photoImg.src = imagePath;
+      // 隐藏写真集面板并显示图片面板
+      galleryPanel.style.display = 'none';
+      photoPanel.style.display = 'block';
+    }
+
+    // 按钮事件绑定：打开和关闭展览面板与写真集面板
+    document.addEventListener('DOMContentLoaded', () => {
+      const exhibitBtn = document.getElementById('view-exhibit-btn');
+      const galleryBtn = document.getElementById('view-gallery-btn');
+      const buttonContainer = document.getElementById('button-container');
+      const exhibitPanel = document.getElementById('exhibit-panel');
+      const galleryPanel = document.getElementById('gallery-panel');
+      const closeExhibit = document.getElementById('close-exhibit');
+      const closeGallery = document.getElementById('close-gallery');
+      if (exhibitBtn && galleryBtn && buttonContainer) {
+        exhibitBtn.addEventListener('click', () => {
+          buildSeedList();
+          exhibitPanel.style.display = 'block';
+          // 隐藏按钮容器
+          buttonContainer.style.display = 'none';
+        });
+        galleryBtn.addEventListener('click', () => {
+          buildGallery();
+          galleryPanel.style.display = 'block';
+          buttonContainer.style.display = 'none';
+        });
+      }
+      if (closeExhibit) {
+        closeExhibit.addEventListener('click', () => {
+          exhibitPanel.style.display = 'none';
+          buttonContainer.style.display = 'flex';
+        });
+      }
+      if (closeGallery) {
+        closeGallery.addEventListener('click', () => {
+          galleryPanel.style.display = 'none';
+          buttonContainer.style.display = 'flex';
+        });
+      }
+
+      // 关闭图片查看面板
+      const closePhoto = document.getElementById('close-photo');
+      if (closePhoto) {
+        closePhoto.addEventListener('click', () => {
+          const photoPanel = document.getElementById('photo-panel');
+          const galleryPanelElem = document.getElementById('gallery-panel');
+          photoPanel.style.display = 'none';
+          // 返回写真集面板
+          galleryPanelElem.style.display = 'block';
+        });
+      }
+    });
+  </script>
+</body>
+</html>
